@@ -15,8 +15,8 @@ import App from './App.vue'
 // Impor router dari 'src/router/index.js' (lokasi yang benar)
 import router from './router'
 
-// Mengimpor file CSS global (jika Anda punya)
-// import './assets/styles/main.css'
+// Mengimpor file CSS global (UPDATED)
+import './assets/styles/main.css'
 
 // 1. Buat instance aplikasi Vue
 const app = createApp(App)

@@ -1,12 +1,16 @@
 <template>
   <div class="login-page">
     <div class="login-card">
-      <img src="@/assets/images/logo-RiHa.png" alt="Logo RiHa" class="logo-img" />
+      <img src="@/assets/images/logo-RiHa.jpg" alt="Logo RiHa" class="logo-img" />
 
       <h2 class="title">Selamat Datang Kembali !</h2>
       <p class="subtitle">
         Silahkan masukkan nomor telfon atau alamat email yang sudah terdaftar
       </p>
+
+      <div v-if="errorMessage" class="error-alert">
+        {{ errorMessage }}
+      </div>
 
       <form @submit.prevent="handleLogin">
         <div class="form-group">
@@ -16,50 +20,82 @@
             id="email" 
             placeholder="Email atau nomor telepon" 
             v-model="email" 
+            required
           />
         </div>
         
-        <button type="submit" class="login-button">Log In</button>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            placeholder="Password" 
+            v-model="password" 
+            required
+          />
+        </div>
+        
+        <button type="submit" class="login-button" :disabled="isLoading">
+          {{ isLoading ? 'Loading...' : 'Log In' }}
+        </button>
       </form>
 
       <div class="footer-links">
-        <a href="#">Belum punya akun SIRANAP? Daftar Disini</a>
+        <RouterLink to="/register">
+          Belum punya akun? Daftar Disini
+        </RouterLink>
       </div>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  name: "LoginView",
-  data() {
-    return {
-      email: "",
-    };
-  },
-  methods: {
-    handleLogin() {
-      // Logika untuk login
-      console.log("Mencoba login dengan:", this.email);
-      // Di sini Anda akan memanggil authService.js
-    },
-  },
+<script setup>
+// MENGGUNAKAN SCRIPT SETUP AGAR KONSISTEN DENGAN REGISTER.VUE
+import { ref } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
+import { useAuthStore } from '@/store/auth.store';
+
+const email = ref('');
+const password = ref(''); // Diperlukan untuk form, meskipun mock-nya diabaikan
+const isLoading = ref(false);
+const errorMessage = ref('');
+
+const authStore = useAuthStore();
+const router = useRouter(); // Tidak terpakai di sini, karena store menangani redirect
+
+// LOGIKA LOGIN YANG DIPERBARUI
+const handleLogin = async () => {
+  isLoading.value = true;
+  errorMessage.value = '';
+
+  try {
+    // Panggil aksi login dari auth.store.js
+    await authStore.login({
+      email: email.value,
+      password: password.value 
+    });
+    
+    // Redirect sudah ditangani DI DALAM auth.store.js
+    
+  } catch (error) {
+    // Tangkap error jika login gagal (misal, jika logic mock melempar error)
+    errorMessage.value = error.message || 'Login gagal. Coba lagi.';
+  } finally {
+    isLoading.value = false;
+  }
 };
 </script>
 
 <style scoped>
-/* * CSS ini hanya berlaku untuk komponen ini.
- * Ini menggunakan illustration-RiHa.jpg sebagai latar belakang.
- */
+/* (Style tetap sama) */
+
 .login-page {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
   width: 100%;
-  
-  /* 2. Latar Belakang Ilustrasi */
-  background-image: url('@/assets/images/illustration-RiHa.jpg');
+  background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('@/assets/images/illustration-RiHa.png');
   background-size: cover;
   background-position: center;
 }
@@ -92,6 +128,16 @@ export default {
   margin-bottom: 2rem;
 }
 
+.error-alert { 
+  background-color: #f8d7da; 
+  color: #721c24; 
+  border: 1px solid #f5c6cb; 
+  padding: 0.75rem 1rem; 
+  border-radius: 8px; 
+  margin-bottom: 1.5rem; 
+  text-align: left; 
+}
+
 .form-group {
   text-align: left;
   margin-bottom: 1.5rem;
@@ -117,16 +163,18 @@ export default {
   padding: 0.85rem;
   border: none;
   border-radius: 8px;
-  background-color: #007bff; /* Biru primer */
+  background-color: #0d6efd; /* Biru primer */
   color: white;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.3s ease;
 }
-
-.login-button:hover {
-  background-color: #0056b3;
+.login-button:disabled {
+  background-color: #c0c0c0;
+}
+.login-button:hover:not(:disabled) {
+  background-color: #0b5ed7;
 }
 
 .footer-links {
@@ -134,7 +182,7 @@ export default {
 }
 
 .footer-links a {
-  color: #007bff;
+  color: #0d6efd;
   text-decoration: none;
   font-size: 0.9rem;
 }

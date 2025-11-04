@@ -1,25 +1,11 @@
 <template>
-  <!-- 
-    App.vue adalah komponen "induk" dari segalanya.
-    Komponen <RouterView> adalah tempat di mana halaman Anda 
-    (seperti Login.vue, Home.vue, dll.) akan ditampilkan.
-  -->
-
-  <!-- 
-    Kita bisa menambahkan Header dan Footer di sini,
-    dan menggunakan v-if untuk menyembunyikannya di halaman tertentu
-    (seperti halaman login).
-  -->
-  
-  <!-- <AppHeader v-if="!$route.meta.hideLayout" /> -->
+  <AppHeader v-if="!$route.meta.hideLayout && !$route.meta.isAdmin" />
 
   <main class="app-main-content">
-    <!-- RouterView akan secara dinamis merender komponen
-         yang sesuai dengan URL saat ini (misal: Login.vue) -->
     <RouterView />
   </main>
 
-  <!-- <AppFooter v-if="!$route.meta.hideLayout" /> -->
+  <AppFooter v-if="!$route.meta.hideLayout && !$route.meta.isAdmin" />
 
 </template>
 
@@ -27,33 +13,24 @@
 // Impor RouterView untuk mengaktifkan routing
 import { RouterView } from 'vue-router'
 
-// Anda bisa mengimpor komponen layout umum di sini
-// import AppHeader from '@/components/common/AppHeader.vue'
-// import AppFooter from '@/components/common/AppFooter.vue'
+// Impor komponen layout umum
+import AppHeader from '@/components/common/AppHeader.vue'
+import AppFooter from '@/components/common/AppFooter.vue'
 
 export default {
   name: 'App',
   components: {
     RouterView,
-    // AppHeader,
-    // AppFooter
+    AppHeader,
+    AppFooter
   }
 }
 </script>
 
-<style>
-/* Style di sini (tanpa 'scoped') berlaku secara global
-  ke seluruh aplikasi Anda.
-*/
-
-/* Reset dasar untuk browser */
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #f4f7f6; /* Latar belakang abu-abu muda */
-}
+<style scoped>
+/* * Style 'scoped' ini hanya berlaku untuk App.vue.
+ * Style global ada di src/assets/styles/main.css
+ */
 
 /* Membuat layout aplikasi memenuhi seluruh layar */
 #app {
@@ -64,8 +41,9 @@ body {
 
 /* Mengatur agar konten utama (main) mengisi sisa ruang */
 .app-main-content {
-  flex: 1; /* Ini penting agar footer (jika ada) menempel di bawah */
+  flex: 1; /* Ini penting agar footer menempel di bawah */
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 </style>

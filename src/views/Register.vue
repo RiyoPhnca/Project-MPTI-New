@@ -1,7 +1,7 @@
 <template>
   <div class="auth-page">
     <div class="auth-card">
-      <img src="@/assets/images/logo-RiHa.png" alt="Logo RiHa" class="logo-img" />
+      <img src="@/assets/images/logo-RiHa.jpg" alt="Logo RiHa" class="logo-img" />
 
       <h2 class="title">Buat Akun Baru</h2>
       <p class="subtitle">
@@ -53,6 +53,7 @@
 </template>
 
 <script setup>
+// (Script setup tetap sama)
 import { ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/store/auth.store';
@@ -125,7 +126,8 @@ const handleRegister = async () => {
   align-items: center;
   min-height: 100vh;
   width: 100%;
-  background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('@/assets/images/illustration-RiHa.jpg');
+  /* PERBAIKAN: Path ke illustration-RiHa.png */
+  background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('@/assets/images/illustration-RiHa.png');
   background-size: cover;
   background-position: center;
   padding: 2rem;
@@ -152,7 +154,6 @@ const handleRegister = async () => {
 .error-alert { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left; }
 .success-alert { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left; }
 .footer-links { margin-top: 1.5rem; }
-.footer-links a { color: #007bff; text-decoration: none; font-weight: 500; font-size: 0.9rem; }
+.footer-links a { color: #0d6efd; text-decoration: none; font-weight: 500; font-size: 0.9rem; }
 .footer-links a:hover { text-decoration: underline; }
 </style>
-

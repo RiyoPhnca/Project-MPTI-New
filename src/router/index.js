@@ -1,161 +1,121 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '@/store/auth.store'; // Impor Pinia auth store
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '@/store/auth.store'; // Impor store auth
 
-// --- 1. Impor Halaman (Views) ---
+// Impor komponen halaman
+import Home from '@/views/Home.vue';
+import Login from '@/views/Login.vue';
+import Register from '@/views/Register.vue';
+import QueueRegistration from '@/views/QueueRegistration.vue';
+import PatientProfile from '@/views/PatientProfile.vue'; // <-- BARU: Halaman Profil Pasien
+import NotFound from '@/views/NotFound.vue'; // Halaman 404
 
-// Impor halaman publik dan autentikasi secara langsung
-import Home from '@/views/Home.vue'
-import Login from '@/views/Login.vue'
-import Register from '@/views/Register.vue'
-import NotFound from '@/views/NotFound.vue'
+// Admin Components
+import AdminLayout from '@/views/admin/AdminLayout.vue';
+import AdminDashboard from '@/views/admin/AdminDashboard.vue';
+// Impor halaman admin lainnya
+import AdminManageQueue from '@/views/admin/AdminManageQueue.vue';
+import AdminManageReferral from '@/views/admin/AdminManageReferral.vue';
 
-// Impor halaman terproteksi menggunakan "lazy loading"
-// (Kode halaman ini hanya akan diunduh saat dibutuhkan)
-const QueueRegistration = () => import('@/views/QueueRegistration.vue')
-const MyQueue = () => import('@/views/MyQueue.vue')
-const ReferralAssistant = () => import('@/views/ReferralAssistant.vue')
-
-// Halaman Admin (juga lazy-loaded)
-const AdminLayout = () => import('@/views/admin/AdminLayout.vue')
-const AdminDashboard = () => import('@/views/admin/AdminDashboard.vue')
-const AdminManageQueue = () => import('@/views/admin/AdminManageQueue.vue')
-const AdminManageReferral = () => import('@/views/admin/AdminManageReferral.vue')
-
-
-// --- 2. Definisi Rute (const routes) ---
-// Ini harus ada di level atas (top-level)
 const routes = [
-    // Rute Publik (dengan layout header/footer)
     {
         path: '/',
         name: 'Home',
-        component: Home
+        component: Home,
+        meta: { requiresAuth: false } // Tidak memerlukan autentikasi
     },
-
-    // Rute Autentikasi (TANPA layout header/footer)
     {
         path: '/login',
         name: 'Login',
         component: Login,
-        meta: {
-            hideLayout: true // Sembunyikan header/footer
-        }
+        meta: { requiresAuth: false, hideLayout: true } // Sembunyikan header/footer
     },
     {
         path: '/register',
         name: 'Register',
         component: Register,
-        meta: {
-            hideLayout: true // Sembunyikan header/footer
-        }
+        meta: { requiresAuth: false, hideLayout: true } // Sembunyikan header/footer
     },
-
-    // Rute Terproteksi Pasien (memerlukan login)
     {
         path: '/daftar-antrean',
         name: 'QueueRegistration',
         component: QueueRegistration,
-        meta: {
-            requiresAuth: true // Memerlukan login
-        }
+        meta: { requiresAuth: true } // Memerlukan autentikasi
     },
     {
-        path: '/antrean-saya',
-        name: 'MyQueue',
-        component: MyQueue,
-        meta: {
-            requiresAuth: true // Memerlukan login
-        }
+        path: '/profile', // <-- BARU: Rute untuk profil pasien
+        name: 'PatientProfile',
+        component: PatientProfile,
+        meta: { requiresAuth: true, requiresRole: 'user' } // Memerlukan autentikasi dan peran 'user'
     },
-    {
-        path: '/asisten-rujukan',
-        name: 'ReferralAssistant',
-        component: ReferralAssistant,
-        meta: {
-            requiresAuth: true // Memerlukan login
-        }
-    },
-
-    // Rute Admin (Terproteksi dan bersarang/nested)
     {
         path: '/admin',
-        component: AdminLayout, // Layout khusus admin
-        meta: {
-            requiresAuth: true, // Memerlukan login
-            isAdmin: true       // Flag tambahan untuk role admin
-        },
+        component: AdminLayout, // Menggunakan layout admin
+        meta: { requiresAuth: true, requiresRole: 'admin', isAdmin: true },
         children: [
             {
-                path: '',
+                path: '', // Default child route untuk /admin
                 name: 'AdminDashboard',
-                component: AdminDashboard
+                component: AdminDashboard,
             },
             {
-                path: 'antrean',
+                path: 'antrean', // Sesuai dengan to="/admin/antrean"
                 name: 'AdminManageQueue',
-                component: AdminManageQueue
+                component: AdminManageQueue,
             },
             {
-                path: 'rujukan',
+                path: 'rujukan', // Sesuai dengan to="/admin/rujukan"
                 name: 'AdminManageReferral',
-                component: AdminManageReferral
+                component: AdminManageReferral,
             }
-        ]
+            // Tambahkan rute admin lainnya di sini
+            // {
+            //   path: 'antrean',
+            //   name: 'AdminQueues',
+            //   component: () => import('@/views/admin/AdminQueues.vue'),
+            // },
+            // {
+            //   path: 'rujukan',
+            //   name: 'AdminReferrals',
+            //   component: () => import('@/views/admin/AdminReferrals.vue'),
+            // },
+        ],
     },
-
-    // Rute 404 Not Found (harus paling terakhir)
     {
-        path: '/:pathMatch(.*)*',
+        path: '/:pathMatch(.*)*', // Catch-all route untuk 404
         name: 'NotFound',
-        component: NotFound,
-        meta: {
-            hideLayout: true
-        }
-    }
-]
+        component: NotFound
+    },
+];
 
-// --- 3. Buat Instance Router ---
-// Ini juga harus ada di level atas
 const router = createRouter({
     history: createWebHistory(),
-    routes, // Gunakan definisi rute di atas
+    routes,
+});
 
-    scrollBehavior(to, from, savedPosition) {
-        return savedPosition ? savedPosition : { top: 0 }
-    },
-})
-
-// --- 4. Pasang "Satpam" (Navigation Guard) ---
-// Ini harus dipasang SETELAH router dibuat
+// Navigation Guards
 router.beforeEach((to, from, next) => {
-    // PENTING: Panggil useAuthStore DI DALAM guard
-    // agar Pinia sudah ter-install
     const authStore = useAuthStore();
-
     const requiresAuth = to.meta.requiresAuth;
-    const isAdminRoute = to.meta.isAdmin;
+    const requiresRole = to.meta.requiresRole;
 
-    // KASUS 1: Rute butuh login, TAPI user belum login
     if (requiresAuth && !authStore.isAuthenticated) {
-        console.warn(`Akses ditolak: Rute ${to.path} memerlukan login.`);
-        next({ name: 'Login' }); // Arahkan ke halaman Login
-
-        // KASUS 2: Rute butuh status admin, TAPI user bukan admin
-    } else if (isAdminRoute && !authStore.isAdmin) {
-        console.warn(`Akses ditolak: Rute ${to.path} memerlukan hak admin.`);
-        next({ name: 'Home' }); // Arahkan ke Halaman Utama
-
-        // KASUS 3 (Opsional): User sudah login TAPI mencoba akses /login atau /register
+        // Jika perlu auth tapi belum login, redirect ke login
+        next('/login');
+    } else if (requiresAuth && requiresRole && authStore.user?.role !== requiresRole) {
+        // Jika perlu role tertentu tapi tidak cocok, redirect ke home atau halaman 403
+        alert('Anda tidak memiliki akses ke halaman ini.'); // Atau tampilkan halaman khusus akses ditolak
+        next('/');
     } else if ((to.name === 'Login' || to.name === 'Register') && authStore.isAuthenticated) {
-        next({ name: 'Home' }); // Arahkan ke Halaman Utama
-
-        // KASUS 4: Semua kondisi aman
-    } else {
-        next(); // Izinkan navigasi
+        // Jika sudah login tapi mencoba akses login/register, redirect ke home
+        next('/');
+    } else if (to.meta.isAdmin && !authStore.isAdmin) {
+        // Jika mencoba akses rute admin tapi bukan admin, redirect ke home
+        alert('Anda tidak memiliki akses admin.');
+        next('/');
+    }
+    else {
+        next(); // Lanjutkan navigasi
     }
 });
 
-
-// --- 5. Ekspor Router ---
-export default router
-
+export default router;
