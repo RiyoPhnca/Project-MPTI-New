@@ -1,0 +1,49 @@
+File ini memberitahu Git untuk mengabaikan file dan folder
+
+yang tidak perlu disimpan di repository (seperti library,
+
+file rahasia, dan file hasil build).
+
+Node.js
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+
+Hasil Build
+
+dist/
+.output/
+
+File Environment
+
+JANGAN PERNAH menyimpan file .env di Git.
+
+Simpan .env.example sebagai gantinya.
+
+.env
+.env.*
+!.env.example
+
+File Lokal Editor
+
+.vscode/
+.idea/
+*.suo
+.ntvs
+*.njsproj
+*.sln
+*.sw?
+
+File Sistem Operasi
+
+.DS_Store
+Thumbs.db
+
+Log
+
+*.log
+logs

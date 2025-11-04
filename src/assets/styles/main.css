@@ -1,0 +1,84 @@
+/*
+ * main.css
+ * File ini berisi style global untuk seluruh aplikasi RiHa.
+ */
+
+/* * 1. Pengaturan Font dan Latar Belakang Dasar
+ * Kita menggunakan font-family dari Bootstrap dan mengatur 
+ * background-color global untuk body.
+ */
+body {
+    margin: 0;
+
+    /* * Menggunakan stack font modern sans-serif. 
+   * Bootstrap akan memuat font sistem yang sesuai.
+   * Anda bisa menggantinya dengan 'Inter', 'Poppins', dll. jika Anda mengimpornya.
+   */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji",
+        "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    /* Latar belakang abu-abu muda untuk seluruh halaman */
+    background-color: #f4f7f6;
+    color: #333;
+    /* Warna teks default */
+}
+
+/* * 2. Layout Aplikasi Utama
+ * Pengaturan ini memastikan bahwa aplikasi Anda (di dalam #app)
+ * mengisi setidaknya seluruh tinggi layar (100vh) dan
+ * konten utamanya (main) akan mendorong footer ke bawah.
+ */
+
+/* #app adalah elemen root dari Vue di index.html */
+#app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* * .app-main-content adalah class yang kita buat di App.vue
+ * (atau wrapper lain untuk konten utama Anda).
+ * 'flex: 1' adalah kunci agar footer menempel di bawah.
+ */
+.app-main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    /* Memastikan konten mengambil lebar penuh */
+}
+
+/* * 3. Helper Classes (Opsional)
+ * Anda bisa menambahkan class pembantu di sini.
+ */
+
+/* Contoh: Container standar untuk halaman */
+.page-container {
+    max-width: 960px;
+    margin: 2rem auto;
+    /* Margin atas/bawah 2rem, auto kiri/kanan */
+    padding: 2rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Contoh: Container lebih lebar */
+.page-container-wide {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 2rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Kartu konten standar untuk membungkus form/info */
+.content-card {
+    background: #ffffff;
+    padding: 2rem 2.5rem;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
